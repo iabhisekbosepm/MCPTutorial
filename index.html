@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP Server Tutorial for Beginners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf6ef; --paper-deep:#f2ecdf;
+  --ink:#1f1b16; --ink-soft:#57503f; --ink-faint:#8a8272;
+  --accent:#c2490f; --accent-soft:#fbe4d4;
+  --green:#2e6b3f; --green-soft:#e2efe0;
+  --amber:#8a5a00; --amber-soft:#fdf0ce;
+  --blue:#1f4e8c; --blue-soft:#e1eaf6;
+  --code-bg:#26221b; --code-ink:#efe7d5;
+  --rule:#ddd2bd;
+  --max:76rem;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:2rem}
+body{
+  font-family:"IBM Plex Sans",sans-serif;
+  background:var(--paper);
+  background-image:radial-gradient(rgba(31,27,22,.045) 1px, transparent 1.4px);
+  background-size:26px 26px;
+  color:var(--ink); font-size:1.02rem; line-height:1.68;
+}
+::selection{background:var(--accent);color:#fff}
+
+/* ---------- progress bar ---------- */
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:99;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+header.hero{
+  border-bottom:3px solid var(--ink);
+  padding:4.5rem 2rem 3rem;
+  background:
+    linear-gradient(180deg, rgba(194,73,15,.06), transparent 55%);
+}
+.hero-inner{max-width:var(--max);margin:0 auto}
+.kicker{
+  font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--accent);font-weight:500;
+}
+h1{
+  font-family:"Fraunces",serif;font-weight:800;
+  font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.03;
+  margin:.6rem 0 1.2rem;letter-spacing:-.015em;
+}
+h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{max-width:44rem;color:var(--ink-soft);font-size:1.08rem}
+.badges{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.6rem}
+.badge{
+  font-family:"IBM Plex Mono",monospace;font-size:.76rem;
+  border:1.5px solid var(--ink);padding:.34rem .8rem;border-radius:999px;
+  background:var(--paper);box-shadow:2.5px 2.5px 0 var(--ink);
+}
+.badge.orange{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:2.5px 2.5px 0 var(--ink)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:var(--max);margin:0 auto;padding:0 2rem;display:grid;grid-template-columns:15.5rem 1fr;gap:3.2rem}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.4rem 0 2rem;font-size:.86rem}
+.toc-title{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:.9rem}
+nav.toc a{
+  display:flex;gap:.55rem;align-items:baseline;
+  color:var(--ink-soft);text-decoration:none;padding:.34rem .6rem;
+  border-left:2.5px solid transparent;border-radius:0 6px 6px 0;
+}
+nav.toc a .n{font-family:"Fraunces",serif;font-weight:600;font-size:.8rem;color:var(--ink-faint);min-width:1.1rem}
+nav.toc a:hover{color:var(--ink);background:rgba(194,73,15,.07)}
+nav.toc a.on{border-left-color:var(--accent);color:var(--accent);font-weight:600;background:rgba(194,73,15,.07)}
+nav.toc a.on .n{color:var(--accent)}
+main{padding:2.4rem 0 6rem;min-width:0}
+
+/* ---------- sections ---------- */
+section{margin-bottom:4.2rem}
+.ch{display:flex;align-items:baseline;gap:1rem;border-bottom:3px solid var(--ink);padding-bottom:.7rem;margin-bottom:1.6rem}
+.ch .num{
+  font-family:"Fraunces",serif;font-weight:800;font-size:2.9rem;line-height:1;
+  color:transparent;-webkit-text-stroke:1.6px var(--accent);
+}
+h2{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(1.6rem,3.4vw,2.2rem);letter-spacing:-.01em}
+h3{font-family:"Fraunces",serif;font-weight:600;font-size:1.28rem;margin:2.2rem 0 .8rem}
+h3 .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;vertical-align:.25em;letter-spacing:.12em;text-transform:uppercase;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);padding:.15rem .5rem;border-radius:999px;margin-left:.5rem}
+p{margin:.85rem 0;max-width:66ch}
+ul,ol{margin:.85rem 0 .85rem 1.4rem;max-width:64ch}
+li{margin:.35rem 0}
+strong{font-weight:600}
+a{color:var(--accent)}
+hr{border:0;border-top:1px solid var(--rule);margin:2rem 0}
+
+/* ---------- quote / callouts ---------- */
+blockquote{
+  font-family:"Fraunces",serif;font-size:1.22rem;line-height:1.5;
+  border-left:4px solid var(--accent);padding:.4rem 0 .4rem 1.3rem;
+  margin:1.5rem 0;color:var(--ink);max-width:60ch;font-style:italic;
+}
+.callout{border:1.5px solid;border-radius:10px;padding:1rem 1.2rem;margin:1.4rem 0;font-size:.95rem;max-width:66ch;box-shadow:3px 3px 0 rgba(31,27,22,.14)}
+.callout .ct{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:.35rem}
+.callout.warn{background:var(--amber-soft);border-color:var(--amber)} .callout.warn .ct{color:var(--amber)}
+.callout.danger{background:var(--accent-soft);border-color:var(--accent)} .callout.danger .ct{color:var(--accent)}
+.callout.tip{background:var(--green-soft);border-color:var(--green)} .callout.tip .ct{color:var(--green)}
+.callout.info{background:var(--blue-soft);border-color:var(--blue)} .callout.info .ct{color:var(--blue)}
+.callout p{margin:.3rem 0}
+
+/* ---------- tables ---------- */
+table{border-collapse:collapse;width:100%;margin:1.4rem 0;font-size:.93rem;background:#fffdf8;border:1.5px solid var(--ink);box-shadow:4px 4px 0 rgba(31,27,22,.15)}
+th{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;text-align:left;background:var(--ink);color:var(--paper);padding:.6rem .85rem}
+td{padding:.65rem .85rem;border-top:1px solid var(--rule);vertical-align:top}
+tr:nth-child(even) td{background:rgba(194,73,15,.035)}
+td code, p code, li code, blockquote code{
+  font-family:"IBM Plex Mono",monospace;font-size:.86em;
+  background:rgba(194,73,15,.1);color:#93380c;
+  padding:.1em .35em;border-radius:4px;
+}
+
+/* ---------- figures ---------- */
+figure{margin:1.8rem 0;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;box-shadow:5px 5px 0 rgba(31,27,22,.16)}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-soft);padding:.55rem .95rem;border-top:1.5px dashed var(--rule);background:var(--paper)}
+figcaption::before{content:"fig. ";color:var(--accent);font-weight:600}
+
+/* ---------- code ---------- */
+.code{position:relative;margin:1.3rem 0;border-radius:12px;background:var(--code-bg);box-shadow:5px 5px 0 rgba(31,27,22,.2);overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:.5rem .95rem;border-bottom:1px solid rgba(239,231,213,.14)}
+.code-lang{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#c9b58a}
+.copy{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;background:transparent;color:#c9b58a;border:1px solid rgba(201,181,138,.45);border-radius:6px;padding:.22rem .6rem;cursor:pointer}
+.copy:hover{background:rgba(201,181,138,.15);color:var(--code-ink)}
+pre{padding:1rem 1.1rem;overflow-x:auto}
+pre code{font-family:"IBM Plex Mono",monospace;font-size:.85rem;line-height:1.62;color:var(--code-ink);background:none;padding:0}
+.tk-k{color:#f0a35e}.tk-s{color:#a8c98a}.tk-c{color:#8d8371;font-style:italic}.tk-d{color:#7fb3d9}.tk-f{color:#e8d27c}
+.out pre code{color:#b9d3a0}
+
+/* ---------- footer ---------- */
+footer{border-top:3px solid var(--ink);padding:2.4rem 2rem;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--ink-faint)}
+
+@media(max-width:56rem){
+  .wrap{grid-template-columns:1fr}
+  nav.toc{position:static;height:auto;border-bottom:1.5px dashed var(--rule);padding-bottom:1rem}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Training Session · Model Context Protocol · 10 Aug 2026</div>
+    <h1>Build your first <em>MCP&nbsp;server</em></h1>
+    <p class="hero-sub">A beginner's field manual — from "what is MCP?" to a working task-tracker server connected to Claude, with progress streams, elicitation, and a transport deep-dive.</p>
+    <div class="badges">
+      <span class="badge orange">trainer: Abhisek Bose</span>
+      <span class="badge">10 Aug 2026</span>
+      <span class="badge">protocol 2026-07-28</span>
+      <span class="badge">python sdk 2.0</span>
+      <span class="badge">example: task-tracker/</span>
+      <span class="badge">source: modelcontextprotocol.io</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" id="toc">
+  <div class="toc-title">Chapters</div>
+  <a href="#s1"><span class="n">1</span>What is MCP?</a>
+  <a href="#s2"><span class="n">2</span>Architecture</a>
+  <a href="#s3"><span class="n">3</span>The three primitives</a>
+  <a href="#s4"><span class="n">4</span>Build the server</a>
+  <a href="#s5"><span class="n">5</span>Connect to Claude</a>
+  <a href="#s6"><span class="n">6</span>A tool call, step by step</a>
+  <a href="#s7"><span class="n">7</span>Advanced techniques</a>
+  <a href="#s8"><span class="n">8</span>Transports deep dive</a>
+  <a href="#s9"><span class="n">9</span>Where to go next</a>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="ch"><span class="num">01</span><h2>What is MCP?</h2></div>
+  <p><strong>MCP (Model Context Protocol)</strong> is an open-source standard for connecting AI applications to external systems.</p>
+  <blockquote>"Think of MCP like a <strong>USB-C port for AI applications</strong>. Just as USB-C provides a standardized way to connect electronic devices, MCP provides a standardized way to connect AI applications to external systems."</blockquote>
+  <p>Without MCP, every AI app needs a custom integration for every data source — N&nbsp;apps × M&nbsp;sources = N×M integrations. With MCP, you <strong>build one server and it works everywhere</strong>: Claude, ChatGPT, VS&nbsp;Code, Cursor, and any other MCP-capable app.</p>
+  <figure><img src="images/01-why-mcp.svg" alt="Why MCP: N×M integrations vs one standard"><figcaption>1 — the integration tangle vs. the MCP hub</figcaption></figure>
+  <p>Real-world examples from the docs:</p>
+  <ul>
+    <li>An agent reading your Google Calendar and Notion</li>
+    <li>Claude Code generating a web app from a Figma design</li>
+    <li>An enterprise chatbot querying multiple internal databases</li>
+    <li>AI creating 3D designs in Blender</li>
+  </ul>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="ch"><span class="num">02</span><h2>Architecture: Host, Client, Server</h2></div>
+  <table>
+    <tr><th>Participant</th><th>What it is</th><th>Example</th></tr>
+    <tr><td><strong>MCP Host</strong></td><td>The AI application the user interacts with; coordinates one or more MCP clients</td><td>Claude Desktop, Claude Code, VS Code</td></tr>
+    <tr><td><strong>MCP Client</strong></td><td>A protocol component inside the host; maintains a <strong>1:1 connection</strong> to one server</td><td>(created automatically by the host)</td></tr>
+    <tr><td><strong>MCP Server</strong></td><td>A program that provides context to clients</td><td>Your <code>task-tracker</code> server, Sentry MCP, filesystem server</td></tr>
+  </table>
+  <figure><img src="images/02-architecture.svg" alt="MCP architecture: host, clients, servers, transports"><figcaption>2 — one client per server; two transports</figcaption></figure>
+  <p>One MCP client talks to exactly one server, but the host can hold many clients — each server exposing its own tools, resources, and prompts in front of an outside service:</p>
+  <figure><img src="images/07-client-servers-primitives.png" alt="An MCP client connecting to multiple servers, each wrapping an outside service"><figcaption>3 — servers wrap outside services (Anthropic course slide)</figcaption></figure>
+  <h3>Two transports</h3>
+  <ul>
+    <li><strong>stdio</strong> — server runs as a local subprocess; messages flow over stdin/stdout. Fastest, no network. Beginners start here (our example uses it).</li>
+    <li><strong>Streamable HTTP</strong> — server runs remotely; HTTP POST + optional Server-Sent Events. For shared/hosted servers; auth via OAuth / bearer tokens.</li>
+  </ul>
+  <h3>Under the hood <span style="font-family:'IBM Plex Sans';font-size:.85rem;color:var(--ink-faint)">(good to know — the SDK handles it)</span></h3>
+  <ul>
+    <li>Messages are <strong>JSON-RPC 2.0</strong>.</li>
+    <li>As of protocol <strong>2026-07-28</strong>, MCP is <strong>stateless</strong>: no initialize handshake. Every request carries protocol version + client info in <code>_meta</code>; clients can call <code>server/discover</code> to learn capabilities.</li>
+    <li>Older revisions (2025-11-25 and earlier) used an <code>initialize</code> handshake — SDKs handle backward compatibility.</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="ch"><span class="num">03</span><h2>The three server primitives</h2></div>
+  <p>The most important concept. A server exposes three kinds of things, distinguished by <strong>who controls them</strong>:</p>
+  <figure><img src="images/03-primitives.svg" alt="The three MCP primitives: tools, resources, prompts"><figcaption>4 — tools / resources / prompts</figcaption></figure>
+  <table>
+    <tr><th>Primitive</th><th>What it is</th><th>Who decides</th><th>Example</th></tr>
+    <tr><td><strong>Tools</strong></td><td>Functions the LLM actively calls — they <em>do</em> things (write DBs, call APIs, modify files)</td><td><strong>The model</strong></td><td><code>add_task</code>, <code>search_flights</code></td></tr>
+    <tr><td><strong>Resources</strong></td><td>Passive, read-only data that provides context</td><td><strong>The application</strong></td><td>file contents, DB schema, <code>tasks://summary</code></td></tr>
+    <tr><td><strong>Prompts</strong></td><td>Pre-built instruction templates</td><td><strong>The user</strong> (slash commands, buttons)</td><td><code>/daily_standup</code>, "plan a vacation"</td></tr>
+  </table>
+  <div class="callout tip"><span class="ct">Rule of thumb — database server</span>
+    <p>Tool → <em>query</em> the database (model decides when) · Resource → the <em>schema</em> (app attaches it as context) · Prompt → few-shot query template (user invokes it).</p>
+  </div>
+  <p>Resources have URIs (<code>file:///doc.md</code>, <code>tasks://summary</code>) and can be <strong>templates</strong> with parameters (<code>tasks://list/{status}</code>).</p>
+  <p>"Application-controlled" in practice: here the host reads a resource just to power an <code>@</code>-mention autocomplete — the model never asked for it:</p>
+  <figure><img src="images/08-resource-autocomplete.png" alt="A host app reading a resource to fill an autocomplete menu"><figcaption>5 — resources feeding UI, not the model</figcaption></figure>
+  <p>Client-side primitives: the only current one is <strong>elicitation</strong> (server asks the user for input mid-operation — see §7.3). <em>Sampling</em>, <em>roots</em>, and <em>logging</em> are <strong>deprecated</strong> as of 2026-07-28 — you'll see them in older tutorials; don't build new code with them.</p>
+  <p>For reference, deprecated <strong>sampling</strong> — the server asked the <em>client</em> to call Claude on its behalf:</p>
+  <figure><img src="images/05-sampling-deprecated.png" alt="Deprecated sampling flow: server asks the client to call Claude for it"><figcaption>6 — sampling (deprecated) · new code calls the LLM API directly</figcaption></figure>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="ch"><span class="num">04</span><h2>Build your first server</h2></div>
+  <p>We build a <strong>Task Tracker</strong> server. Why not the official weather example? The weather quickstart needs internet and only covers tools. Task Tracker works fully offline and demonstrates <strong>all three primitives</strong> — better for training.</p>
+  <h3>4.1 Setup</h3>
+  <p>Requires Python 3.10+ and <a href="https://astral.sh/uv">uv</a>:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh   <span class="tk-c"># if uv not installed</span>
+
+uv init task-tracker
+cd task-tracker
+uv add <span class="tk-s">"mcp[cli]"</span>        <span class="tk-c"># official Python SDK (needs 2.0.0+)</span></code></pre></div>
+
+  <h3>4.2 Create the server</h3>
+  <p>Full code in <code>task-tracker/server.py</code>. The skeleton:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">python · server.py</span><button class="copy">copy</button></div>
+<pre><code><span class="tk-k">from</span> mcp.server <span class="tk-k">import</span> MCPServer
+
+mcp = MCPServer(<span class="tk-s">"task-tracker"</span>)
+
+<span class="tk-c"># --- TOOL: the model calls this when the user asks to add a task ---</span>
+<span class="tk-d">@mcp.tool()</span>
+<span class="tk-k">def</span> <span class="tk-f">add_task</span>(title: str, priority: str = <span class="tk-s">"medium"</span>) -&gt; str:
+    <span class="tk-s">"""Add a new task to the tracker.
+
+    Args:
+        title: Short description of the task
+        priority: One of "low", "medium", "high"
+    """</span>
+    ...
+
+<span class="tk-c"># --- RESOURCE: read-only context, addressed by URI ---</span>
+<span class="tk-d">@mcp.resource(<span class="tk-s">"tasks://summary"</span>, mime_type=<span class="tk-s">"text/plain"</span>)</span>
+<span class="tk-k">def</span> <span class="tk-f">task_summary</span>() -&gt; str:
+    <span class="tk-s">"""One-line counts of open and completed tasks."""</span>
+    ...
+
+<span class="tk-c"># --- RESOURCE TEMPLATE: parameterized URI ---</span>
+<span class="tk-d">@mcp.resource(<span class="tk-s">"tasks://list/{status}"</span>, mime_type=<span class="tk-s">"application/json"</span>)</span>
+<span class="tk-k">def</span> <span class="tk-f">task_list</span>(status: str) -&gt; str:
+    ...
+
+<span class="tk-c"># --- PROMPT: user invokes explicitly, e.g. as a slash command ---</span>
+<span class="tk-d">@mcp.prompt()</span>
+<span class="tk-k">def</span> <span class="tk-f">daily_standup</span>(name: str = <span class="tk-s">"there"</span>) -&gt; str:
+    <span class="tk-s">"""Generate a standup update from the current task list."""</span>
+    ...
+
+<span class="tk-k">if</span> __name__ == <span class="tk-s">"__main__"</span>:
+    mcp.run(transport=<span class="tk-s">"stdio"</span>)</code></pre></div>
+
+  <div class="callout info"><span class="ct">The SDK's magic</span>
+    <p><strong>Type hints + docstrings become the tool schema.</strong> <code>title: str</code>, the default, and the docstring are converted into the JSON Schema the model sees. Write good docstrings — they're your API documentation <em>for the model</em>.</p>
+  </div>
+  <div class="callout danger"><span class="ct">⚠ Never print() in a stdio server</span>
+    <p>stdout carries the JSON-RPC stream; printing corrupts it and the server silently breaks. Use <code>logging</code> (goes to stderr) instead.</p>
+  </div>
+
+  <h3>4.3 Test without any AI app</h3>
+  <p>You don't need Claude to verify a server. Run the included test client:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>cd task-tracker
+uv run test_client.py</code></pre></div>
+  <div class="code out"><div class="code-head"><span class="code-lang">output</span></div>
+<pre><code>Tools: ['add_task', 'complete_task', 'delete_task']
+add_task -> Added task #1: Prepare MCP demo (priority: high)
+complete_task -> Completed task #1: Prepare MCP demo
+tasks://summary -> 1 tasks total — 0 open, 1 done.
+...</code></pre></div>
+  <p>Or use the visual <strong>MCP Inspector</strong> — a browser UI where trainees click through tools, resources, and prompts:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>npx @modelcontextprotocol/inspector uv run server.py</code></pre></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="ch"><span class="num">05</span><h2>Connect to Claude</h2></div>
+  <h3>Claude Desktop</h3>
+  <p>Edit <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS) or <code>%AppData%\Claude\claude_desktop_config.json</code> (Windows) — create it if missing:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">json</span><button class="copy">copy</button></div>
+<pre><code>{
+  <span class="tk-d">"mcpServers"</span>: {
+    <span class="tk-d">"task-tracker"</span>: {
+      <span class="tk-d">"command"</span>: <span class="tk-s">"uv"</span>,
+      <span class="tk-d">"args"</span>: [
+        <span class="tk-s">"--directory"</span>,
+        <span class="tk-s">"/ABSOLUTE/PATH/TO/MCP-Tutorial/task-tracker"</span>,
+        <span class="tk-s">"run"</span>,
+        <span class="tk-s">"server.py"</span>
+      ]
+    }
+  }
+}</code></pre></div>
+  <div class="callout warn"><span class="ct">Gotchas (from the official docs)</span>
+    <ul style="margin-left:1.1rem">
+      <li>The path <strong>must be absolute</strong> (Windows: use <code>\\</code> or <code>/</code>).</li>
+      <li>You may need the full path to <code>uv</code> — find it with <code>which uv</code>.</li>
+      <li><strong>Fully quit</strong> Claude Desktop (Cmd+Q) and reopen — closing the window is not enough.</li>
+      <li>Verify: click the <strong>"+"</strong> icon in the chat input → Connectors → <code>task-tracker</code> should be listed.</li>
+    </ul>
+  </div>
+  <h3>Claude Code (CLI)</h3>
+  <p>Register both servers with <code>claude mcp add</code>. The <code>-s user</code> flag stores them in <code>~/.claude.json</code> so they work from <em>any</em> directory (omit it to register for the current project only). Everything after <code>--</code> is just the launch command you'd run by hand:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code><span class="tk-c"># basic server: tools + resources + prompts</span>
+claude mcp add -s user task-tracker -- \
+  uv --directory <span class="tk-s">"/ABSOLUTE/PATH/TO/MCP-Tutorial/task-tracker"</span> run server.py
+
+<span class="tk-c"># advanced server: progress notifications + elicitation</span>
+claude mcp add -s user task-tracker-advanced -- \
+  uv --directory <span class="tk-s">"/ABSOLUTE/PATH/TO/MCP-Tutorial/task-tracker"</span> run advanced_server.py</code></pre></div>
+  <p>Verify the connection, then restart the Claude Code session (or run <code>/mcp</code>) to pick up the tools:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>claude mcp list
+<span class="tk-c"># task-tracker: uv --directory … run server.py           - ✔ Connected</span>
+<span class="tk-c"># task-tracker-advanced: uv --directory … run advanced_server.py - ✔ Connected</span>
+
+claude mcp remove -s user task-tracker    <span class="tk-c"># undo later</span></code></pre></div>
+  <h3>Try these in the chat</h3>
+  <ul>
+    <li>"Add a high-priority task to finish the quarterly report" → model calls <code>add_task</code></li>
+    <li>"What's on my plate?" → model reads the task list</li>
+    <li>"Mark task 1 as done" → model calls <code>complete_task</code></li>
+    <li>Invoke <code>daily_standup</code> from the prompt/command menu → the user-controlled primitive in action</li>
+  </ul>
+  <h3>Debugging</h3>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>tail -n 20 -f ~/Library/Logs/Claude/mcp*.log</code></pre></div>
+  <p><code>mcp.log</code> shows connection events; <code>mcp-server-task-tracker.log</code> shows your server's stderr (your <code>logging</code> output lands here).</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="ch"><span class="num">06</span><h2>A tool call, step by step</h2></div>
+  <figure><img src="images/04-tool-call-flow.svg" alt="Sequence of one tool call from user message to answer"><figcaption>7 — eight steps from question to answer</figcaption></figure>
+  <p>The same flow with actual MCP message names (<code>ListToolsRequest</code>, <code>CallToolRequest</code>) and a real backend (GitHub):</p>
+  <figure><img src="images/06-full-tool-call-sequence.png" alt="Full sequence with MCP message types"><figcaption>8 — full sequence (Anthropic course slide)</figcaption></figure>
+  <div class="code out"><div class="code-head"><span class="code-lang">walkthrough</span></div>
+<pre><code>User: "Add a task to prepare the demo"
+  1. Host sends the message + tool list to the LLM
+  2. LLM decides: call add_task(title="Prepare the demo", priority="medium")
+  3. Host asks user for permission (tools can have side effects!)
+  4. MCP client sends tools/call over stdio to your server
+  5. Your Python function runs, writes tasks.json, returns text
+  6. Result goes back to the LLM
+  7. LLM answers in natural language: "Done — task #1 added."</code></pre></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <div class="ch"><span class="num">07</span><h2>Advanced techniques</h2></div>
+  <p>Everything below is demonstrated in <code>task-tracker/advanced_server.py</code> + <code>advanced_client.py</code>. Run the demo:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>cd task-tracker
+uv run advanced_client.py</code></pre></div>
+  <div class="code out"><div class="code-head"><span class="code-lang">output</span></div>
+<pre><code>Calling archive_old_tasks(days=30)...
+  [server log/info] Starting archive of tasks older than 30 days
+  [progress]  20%  Archived batch 1/5
+  [progress]  40%  Archived batch 2/5
+  ...
+  [server log/info] Archive complete
+Result: Archived 5 batches of tasks older than 30 days.</code></pre></div>
+
+  <h3>7.1 Progress notifications</h3>
+  <p>For long-running tools (imports, batch jobs), the server streams <code>notifications/progress</code> while the tool is still executing. The tool just declares a <code>ctx: Context</code> parameter — the SDK injects it:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy">copy</button></div>
+<pre><code><span class="tk-k">from</span> mcp.server.mcpserver <span class="tk-k">import</span> Context, MCPServer
+
+<span class="tk-d">@mcp.tool()</span>
+<span class="tk-k">async def</span> <span class="tk-f">archive_old_tasks</span>(days: int, ctx: Context) -&gt; str:
+    <span class="tk-s">"""Archive tasks older than N days."""</span>
+    <span class="tk-k">for</span> i <span class="tk-k">in</span> range(5):
+        <span class="tk-k">await</span> do_one_batch()
+        <span class="tk-k">await</span> ctx.report_progress(progress=i + 1, total=5,
+                                  message=<span class="tk-s">f"Archived batch {i + 1}/5"</span>)
+    <span class="tk-k">return</span> <span class="tk-s">"Done."</span></code></pre></div>
+  <p>The client opts in by passing a <code>progress_callback</code> to <code>call_tool</code> (this sends a <code>progressToken</code> with the request — no token, no notifications):</p>
+  <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy">copy</button></div>
+<pre><code>result = <span class="tk-k">await</span> session.call_tool(<span class="tk-s">"archive_old_tasks"</span>, {<span class="tk-s">"days"</span>: 30},
+                                 progress_callback=on_progress)</code></pre></div>
+
+  <h3>7.2 Log notifications <span class="tag">deprecated</span></h3>
+  <p><code>ctx.info("...")</code> / <code>ctx.warning("...")</code> send <code>notifications/message</code> to the client — you saw them in the demo output. <strong>But the logging capability is deprecated as of 2026-07-28 (SEP-2577)</strong> — the SDK emits <code>MCPDeprecationWarning</code>. The example keeps it so you recognize it in existing servers; for new code:</p>
+  <ul>
+    <li>stdio servers → log to <strong>stderr</strong> (Python <code>logging</code> does this by default)</li>
+    <li>production servers → <strong>OpenTelemetry</strong></li>
+  </ul>
+
+  <h3>7.3 Elicitation — ask the user mid-tool</h3>
+  <p>The one <em>current</em> client-side primitive. The server pauses a tool and asks the user a structured question; the schema is a Pydantic model:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy">copy</button></div>
+<pre><code><span class="tk-k">from</span> pydantic <span class="tk-k">import</span> BaseModel
+
+<span class="tk-k">class</span> <span class="tk-f">ConfirmDelete</span>(BaseModel):
+    confirm: bool
+
+<span class="tk-d">@mcp.tool()</span>
+<span class="tk-k">async def</span> <span class="tk-f">delete_all_tasks</span>(ctx: Context) -&gt; str:
+    <span class="tk-s">"""Delete every task. Asks the user to confirm first."""</span>
+    result = <span class="tk-k">await</span> ctx.elicit(
+        message=<span class="tk-s">"This deletes ALL tasks permanently. Are you sure?"</span>,
+        schema=ConfirmDelete,
+    )
+    <span class="tk-k">if</span> result.action == <span class="tk-s">"accept"</span> <span class="tk-k">and</span> result.data <span class="tk-k">and</span> result.data.confirm:
+        <span class="tk-k">return</span> <span class="tk-s">"All tasks deleted."</span>
+    <span class="tk-k">return</span> <span class="tk-s">"Cancelled — nothing was deleted."</span></code></pre></div>
+  <div class="callout danger"><span class="ct">Security rule</span>
+    <p>Two modes: <strong>form mode</strong> (above — client renders a form from the schema) and <strong>URL mode</strong> (<code>ctx.elicit_url</code>) for sensitive flows like OAuth, where data never passes through the client or the LLM context. <strong>Never</strong> use form mode for passwords, API keys, or payment credentials.</p>
+  </div>
+  <p>Try it in the MCP Inspector — call <code>delete_all_tasks</code> and the confirm dialog pops up.</p>
+
+  <h3>7.4 Sampling <span class="tag">deprecated</span></h3>
+  <p>Sampling let a <em>server</em> ask the <em>client</em> to run an LLM completion on its behalf (<code>sampling/createMessage</code>) — the server got AI abilities without owning an API key. See the flow diagram in §3. <strong>Deprecated as of 2026-07-28</strong>; new code should call the LLM provider's API directly (Anthropic SDK). You'll still meet it in older servers — recognize it, don't copy it.</p>
+
+  <h3>7.5 Roots <span class="tag">deprecated</span></h3>
+  <p>Roots were <code>file://</code> URIs the client sent to tell the server which directories to work in (e.g. your open workspace folders). Advisory only — never a security boundary. <strong>Deprecated as of 2026-07-28</strong>; pass directories explicitly via tool parameters, resource URIs, or server config.</p>
+
+  <div class="callout warn"><span class="ct">Deprecation cheat-sheet · 2026-07-28</span>
+    <p>sampling → call LLM APIs directly · roots → pass paths as tool params/config · logging → stderr or OpenTelemetry. Deprecated features stay in the spec ≥ 12 months and the SDK still ships the types — old servers keep working while you migrate.</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <div class="ch"><span class="num">08</span><h2>Transports &amp; communication deep dive</h2></div>
+
+  <h3>8.1 JSON message types</h3>
+  <p>Everything on the wire is <strong>JSON-RPC 2.0</strong>. Only four shapes exist:</p>
+  <table>
+    <tr><th>Type</th><th>Has <code>id</code>?</th><th>Expects reply?</th><th>Example</th></tr>
+    <tr><td><strong>Request</strong></td><td>yes</td><td>yes</td><td><code>{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{...}}</code></td></tr>
+    <tr><td><strong>Result</strong></td><td>yes (matches request)</td><td>—</td><td><code>{"jsonrpc":"2.0","id":1,"result":{"content":[...]}}</code></td></tr>
+    <tr><td><strong>Error</strong></td><td>yes (matches request)</td><td>—</td><td><code>{"jsonrpc":"2.0","id":1,"error":{"code":-32602,...}}</code></td></tr>
+    <tr><td><strong>Notification</strong></td><td><strong>no</strong></td><td>no</td><td><code>{"jsonrpc":"2.0","method":"notifications/progress",...}</code></td></tr>
+  </table>
+  <p>Notifications are fire-and-forget — no <code>id</code>, no reply, best-effort delivery. Progress updates and <code>tools/list_changed</code> are notifications.</p>
+
+  <h3>8.2 The STDIO transport</h3>
+  <p>The client launches your server as a <strong>subprocess</strong>. Messages are newline-delimited JSON: client writes to the server's <strong>stdin</strong>, server answers on <strong>stdout</strong>. That's the whole transport — no ports, no TLS, no network. Fastest option; one server per client.</p>
+  <p>This is <em>why</em> <code>print()</code> breaks your server: debug text lands in the middle of the JSON-RPC stream and the client fails to parse it. stderr is free — that's where logs go.</p>
+  <p>Watch it raw — speak JSON-RPC to the server by hand:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>echo '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"raw","version":"1.0"},"io.modelcontextprotocol/clientCapabilities":{}}}}' | uv run server.py</code></pre></div>
+
+  <h3>8.3 The Streamable HTTP transport</h3>
+  <p>For remote/shared servers. One endpoint (e.g. <code>https://host/mcp</code>) handles everything:</p>
+  <ul>
+    <li>Client → server: <strong>HTTP POST</strong> with the JSON-RPC message</li>
+    <li>Server → client: a plain JSON response, <strong>or</strong> a <strong>Server-Sent Events (SSE)</strong> stream on the same request — that's how progress notifications arrive over HTTP while a tool runs</li>
+    <li>Auth: bearer tokens / API keys / custom headers; docs recommend <strong>OAuth</strong></li>
+  </ul>
+  <p>Our advanced server can run this way:</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>uv run advanced_server.py --http    <span class="tk-c"># serves http://localhost:8000/mcp</span></code></pre></div>
+  <p>Then call it with nothing but curl (verified — this works):</p>
+  <div class="code"><div class="code-head"><span class="code-lang">bash</span><button class="copy">copy</button></div>
+<pre><code>curl -s -X POST http://localhost:8000/mcp \
+  -H <span class="tk-s">"Content-Type: application/json"</span> \
+  -H <span class="tk-s">"Accept: application/json, text/event-stream"</span> \
+  -H <span class="tk-s">"MCP-Protocol-Version: 2026-07-28"</span> \
+  -H <span class="tk-s">"mcp-method: tools/list"</span> \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"curl","version":"1.0"},"io.modelcontextprotocol/clientCapabilities":{}}}}'</code></pre></div>
+
+  <h3>8.4 State and the Streamable HTTP transport</h3>
+  <p>Protocol revisions ≤ 2025-11-25 were <strong>stateful</strong>: an <code>initialize</code> handshake created a session, the server issued an <code>Mcp-Session-Id</code> header, and every later request had to carry it. Painful to scale — requests were pinned to the replica holding the session.</p>
+  <p><strong>2026-07-28 made the protocol stateless.</strong> No handshake. Every request is self-contained, carrying in <code>_meta</code>:</p>
+  <ul>
+    <li><code>io.modelcontextprotocol/protocolVersion</code></li>
+    <li><code>io.modelcontextprotocol/clientInfo</code></li>
+    <li><code>io.modelcontextprotocol/clientCapabilities</code></li>
+  </ul>
+  <div class="callout warn"><span class="ct">Gotcha we hit live</span>
+    <p>Over HTTP, also send the <code>MCP-Protocol-Version</code> header — omit it and the server falls back to legacy session mode, which is exactly the <em>"Missing session ID"</em> error you'll get.</p>
+  </div>
+  <p>Capability discovery became a plain idempotent RPC — <code>server/discover</code> — with cache hints (<code>ttlMs</code>, <code>cacheScope</code>), so any replica behind a load balancer can answer any request. Long-lived needs (subscriptions to <code>tools/list_changed</code>, resource updates) use an explicit <code>subscriptions/listen</code> request instead of an implicit session.</p>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <div class="ch"><span class="num">09</span><h2>Where to go next</h2></div>
+  <table>
+    <tr><th>Topic</th><th>Link</th></tr>
+    <tr><td>Official quickstart (weather server, 8 languages)</td><td><code>modelcontextprotocol.io/docs/2026-07-28/develop/build-server</code></td></tr>
+    <tr><td>Build an MCP <strong>client</strong></td><td><code>modelcontextprotocol.io/docs/2026-07-28/develop/build-client</code></td></tr>
+    <tr><td>Architecture deep dive</td><td><code>modelcontextprotocol.io/docs/2026-07-28/learn/architecture</code></td></tr>
+    <tr><td>Server concepts (tools/resources/prompts)</td><td><code>modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts</code></td></tr>
+    <tr><td>Client concepts (elicitation)</td><td><code>modelcontextprotocol.io/docs/2026-07-28/learn/client-concepts</code></td></tr>
+    <tr><td>Reference servers to study</td><td><code>github.com/modelcontextprotocol/servers</code></td></tr>
+    <tr><td>MCP Inspector</td><td><code>github.com/modelcontextprotocol/inspector</code></td></tr>
+  </table>
+  <h3>Exercise ideas for trainees</h3>
+  <ol>
+    <li>Add an <code>update_task</code> tool that changes a task's title or priority.</li>
+    <li>Add a <code>tasks://priority/{level}</code> resource template.</li>
+    <li>Add a <code>weekly_review</code> prompt.</li>
+    <li>Switch the transport to <code>streamable-http</code> and connect to it as a remote server.</li>
+    <li>Rebuild the same server in TypeScript with <code>@modelcontextprotocol/server</code> + <code>zod</code>.</li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<footer>
+  MCP Server Tutorial · Trainer: <strong>Abhisek Bose</strong> · 10 Aug 2026 · protocol 2026-07-28 · sources: modelcontextprotocol.io + Anthropic MCP course · example code in <strong>task-tracker/</strong>
+</footer>
+
+<script>
+// reading progress bar
+const bar = document.getElementById('bar');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+}, {passive:true});
+
+// scroll-spy for chapter nav
+const links = [...document.querySelectorAll('#toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, {rootMargin:'-15% 0px -70% 0px'});
+secs.forEach(s => s && spy.observe(s));
+
+// copy buttons
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.code').querySelector('pre').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = 'copied ✓';
+      setTimeout(() => btn.textContent = 'copy', 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>

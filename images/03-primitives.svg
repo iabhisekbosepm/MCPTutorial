@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360" font-family="Helvetica, Arial, sans-serif">
+  <rect width="860" height="360" fill="#f8fafc"/>
+  <text x="430" y="34" text-anchor="middle" font-size="17" font-weight="bold" fill="#0f172a">The Three Server Primitives — who controls what?</text>
+
+  <!-- Tools -->
+  <rect x="40" y="70" width="245" height="230" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="40" y="70" width="245" height="46" rx="12" fill="#2563eb"/>
+  <text x="162" y="99" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">🔧 TOOLS</text>
+  <text x="162" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">Controlled by: THE MODEL</text>
+  <text x="162" y="165" text-anchor="middle" font-size="11" fill="#334155">Functions the LLM actively calls.</text>
+  <text x="162" y="182" text-anchor="middle" font-size="11" fill="#334155">They DO things: write DBs, call</text>
+  <text x="162" y="199" text-anchor="middle" font-size="11" fill="#334155">APIs, modify files.</text>
+  <rect x="60" y="218" width="205" height="62" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="162" y="238" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">In task-tracker:</text>
+  <text x="162" y="256" text-anchor="middle" font-size="11" fill="#334155" font-family="monospace">add_task · complete_task</text>
+  <text x="162" y="272" text-anchor="middle" font-size="11" fill="#334155" font-family="monospace">delete_task</text>
+
+  <!-- Resources -->
+  <rect x="307" y="70" width="245" height="230" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="307" y="70" width="245" height="46" rx="12" fill="#16a34a"/>
+  <text x="429" y="99" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">📄 RESOURCES</text>
+  <text x="429" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">Controlled by: THE APPLICATION</text>
+  <text x="429" y="165" text-anchor="middle" font-size="11" fill="#334155">Passive, read-only data for</text>
+  <text x="429" y="182" text-anchor="middle" font-size="11" fill="#334155">context. Addressed by URI.</text>
+  <text x="429" y="199" text-anchor="middle" font-size="11" fill="#334155">Templates take {parameters}.</text>
+  <rect x="327" y="218" width="205" height="62" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="429" y="238" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">In task-tracker:</text>
+  <text x="429" y="256" text-anchor="middle" font-size="11" fill="#334155" font-family="monospace">tasks://summary</text>
+  <text x="429" y="272" text-anchor="middle" font-size="11" fill="#334155" font-family="monospace">tasks://list/{status}</text>
+
+  <!-- Prompts -->
+  <rect x="574" y="70" width="245" height="230" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <rect x="574" y="70" width="245" height="46" rx="12" fill="#ca8a04"/>
+  <text x="696" y="99" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">💬 PROMPTS</text>
+  <text x="696" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="#854d0e">Controlled by: THE USER</text>
+  <text x="696" y="165" text-anchor="middle" font-size="11" fill="#334155">Pre-built instruction templates,</text>
+  <text x="696" y="182" text-anchor="middle" font-size="11" fill="#334155">invoked explicitly — slash</text>
+  <text x="696" y="199" text-anchor="middle" font-size="11" fill="#334155">commands, buttons, menus.</text>
+  <rect x="594" y="218" width="205" height="62" rx="8" fill="#ffffff" stroke="#fde68a"/>
+  <text x="696" y="238" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">In task-tracker:</text>
+  <text x="696" y="260" text-anchor="middle" font-size="11" fill="#334155" font-family="monospace">daily_standup</text>
+
+  <text x="430" y="335" text-anchor="middle" font-size="12" fill="#64748b">Database example from the docs: tool = run a query · resource = the schema · prompt = few-shot query template</text>
+</svg>

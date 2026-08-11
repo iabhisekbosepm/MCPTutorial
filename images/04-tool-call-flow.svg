@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="e" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="860" height="430" fill="#f8fafc"/>
+  <text x="430" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#0f172a">Anatomy of a tool call: “Add a task to prepare the demo”</text>
+
+  <!-- Lifelines -->
+  <g font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">
+    <rect x="50" y="52" width="120" height="34" rx="8" fill="#e2e8f0" stroke="#94a3b8"/><text x="110" y="74">👤 User</text>
+    <rect x="260" y="52" width="150" height="34" rx="8" fill="#dbeafe" stroke="#3b82f6"/><text x="335" y="74">Host + Client</text>
+    <rect x="500" y="52" width="120" height="34" rx="8" fill="#fae8ff" stroke="#a855f7"/><text x="560" y="74">🧠 LLM</text>
+    <rect x="700" y="52" width="130" height="34" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="765" y="74">MCP Server</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4">
+    <line x1="110" y1="86" x2="110" y2="400"/>
+    <line x1="335" y1="86" x2="335" y2="400"/>
+    <line x1="560" y1="86" x2="560" y2="400"/>
+    <line x1="765" y1="86" x2="765" y2="400"/>
+  </g>
+
+  <!-- Messages -->
+  <g font-size="11.5" fill="#0f172a">
+    <line x1="110" y1="115" x2="330" y2="115" stroke="#2563eb" stroke-width="2" marker-end="url(#d)"/>
+    <text x="220" y="108" text-anchor="middle">1. “Add a task…”</text>
+
+    <line x1="335" y1="150" x2="555" y2="150" stroke="#2563eb" stroke-width="2" marker-end="url(#d)"/>
+    <text x="445" y="143" text-anchor="middle">2. message + tool list (from tools/list)</text>
+
+    <line x1="560" y1="185" x2="340" y2="185" stroke="#2563eb" stroke-width="2" marker-end="url(#d)"/>
+    <text x="450" y="178" text-anchor="middle" font-family="monospace">3. call add_task(title=…)</text>
+
+    <line x1="335" y1="220" x2="115" y2="220" stroke="#2563eb" stroke-width="2" marker-end="url(#d)"/>
+    <text x="225" y="213" text-anchor="middle">4. permission? ✅ (tools have side effects)</text>
+
+    <line x1="335" y1="255" x2="760" y2="255" stroke="#16a34a" stroke-width="2" marker-end="url(#e)"/>
+    <text x="548" y="248" text-anchor="middle" font-family="monospace">5. tools/call over stdio (JSON-RPC)</text>
+
+    <rect x="770" y="268" width="80" height="30" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="810" y="287" text-anchor="middle" font-size="10">runs Python,
+      <tspan x="810" dy="0">writes JSON</tspan></text>
+
+    <line x1="760" y1="320" x2="340" y2="320" stroke="#16a34a" stroke-width="2" marker-end="url(#e)"/>
+    <text x="548" y="313" text-anchor="middle">6. result: “Added task #1 …”</text>
+
+    <line x1="335" y1="352" x2="555" y2="352" stroke="#2563eb" stroke-width="2" marker-end="url(#d)"/>
+    <text x="445" y="345" text-anchor="middle">7. result back to LLM</text>
+
+    <line x1="335" y1="388" x2="115" y2="388" stroke="#2563eb" stroke-width="2" marker-end="url(#d)"/>
+    <text x="225" y="381" text-anchor="middle">8. “Done — task #1 added.” 💬</text>
+    <line x1="560" y1="388" x2="340" y2="388" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+  </g>
+
+  <text x="430" y="418" text-anchor="middle" font-size="12" fill="#64748b">The model picks the tool (step 3) — but the host asks the user before anything runs (step 4).</text>
+</svg>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Demo data (created at runtime by server.py)
+task-tracker/tasks.json
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Node (if trainees try the TypeScript exercise)
+node_modules/
+TUTORIAL.md
+
+# Logs
+*.log
